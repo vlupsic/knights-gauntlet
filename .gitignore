@@ -16,3 +16,12 @@ backend/src/main/resources/static/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# IDE files anywhere
+*.iml
+.idea/
+
+# env files
+.env
+.env.*
+!.env.example
