@@ -1,0 +1,18 @@
+# Java / Maven
+backend/target/
+backend/.idea/
+backend/*.iml
+*.class
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Generated frontend bundle baked into backend
+backend/src/main/resources/static/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
