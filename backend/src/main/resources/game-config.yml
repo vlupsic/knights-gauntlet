@@ -1,0 +1,91 @@
+hero:
+  id: knight
+  name: Knight
+  baseStats: { health: 50, attack: 10, defense: 8, magic: 8 }
+  defaultMoveIds: [slash, shield_up, battle_cry, second_wind]
+  equippedSlots: 4
+
+balance:
+  buffMultiplier: 1.5
+  debuffMultiplier: 0.6
+  minDamage: 1
+
+levelCurve:
+  - { level: 1, xpToNext: 50,  statIncrease: { attack: 0, defense: 0, health: 0,  magic: 0 } }
+  - { level: 2, xpToNext: 80,  statIncrease: { attack: 2, defense: 1, health: 8,  magic: 1 } }
+  - { level: 3, xpToNext: 120, statIncrease: { attack: 2, defense: 2, health: 8,  magic: 2 } }
+  - { level: 4, xpToNext: 180, statIncrease: { attack: 3, defense: 2, health: 10, magic: 2 } }
+  - { level: 5, xpToNext: 999999, statIncrease: { attack: 3, defense: 3, health: 12, magic: 3 } }
+
+xpRewards: [30, 45, 60, 80, 110]
+
+moves:
+  # Knight
+  - { id: slash,        name: "Slash",        type: physical, description: "A solid sword strike. Moderate damage scaling off Attack.",
+      effects: [{ kind: damage, base: 14 }] }
+  - { id: shield_up,    name: "Shield Up",    type: physical, description: "Brace your shield. +Defense for 2 turns.",
+      effects: [{ kind: buff, stat: defense, duration: 2 }] }
+  - { id: battle_cry,   name: "Battle Cry",   type: physical, description: "Rally yourself. +Attack for 2 turns.",
+      effects: [{ kind: buff, stat: attack, duration: 2 }] }
+  - { id: second_wind,  name: "Second Wind",  type: magic,    description: "Recover health. Heal scaling off Magic.",
+      effects: [{ kind: heal, base: 12 }] }
+
+  # Witch
+  - { id: shadow_bolt,  name: "Shadow Bolt",  type: magic,    description: "Heavy magic damage scaling off Magic.",
+      effects: [{ kind: damage, base: 20 }] }
+  - { id: drain_life,   name: "Drain Life",   type: magic,    description: "Light magic damage; heal self for the same amount.",
+      effects: [{ kind: drain, base: 9 }] }
+  - { id: curse,        name: "Curse",        type: magic,    description: "Lower target's Attack for 2 turns.",
+      effects: [{ kind: debuff, stat: attack, duration: 2 }] }
+  - { id: dark_pact,    name: "Dark Pact",    type: magic,    description: "Sacrifice 6 HP. +Magic for 2 turns.",
+      effects: [{ kind: selfDamage, base: 6 }, { kind: buff, stat: magic, duration: 2 }] }
+
+  # Giant Spider
+  - { id: bite,         name: "Bite",         type: physical, description: "Moderate physical damage.",
+      effects: [{ kind: damage, base: 13 }] }
+  - { id: web_throw,    name: "Web Throw",    type: physical, description: "Light damage; lower target's Defense for 2 turns.",
+      effects: [{ kind: damage, base: 7 }, { kind: debuff, stat: defense, duration: 2 }] }
+  - { id: pounce,       name: "Pounce",       type: physical, description: "Heavy physical damage.",
+      effects: [{ kind: damage, base: 19 }] }
+  - { id: skitter,      name: "Skitter",      type: physical, description: "+Defense for 2 turns.",
+      effects: [{ kind: buff, stat: defense, duration: 2 }] }
+
+  # Dragon
+  - { id: flame_breath, name: "Flame Breath", type: magic,    description: "Heavy magic damage.",
+      effects: [{ kind: damage, base: 22 }] }
+  - { id: claw_swipe,   name: "Claw Swipe",   type: physical, description: "Moderate physical damage.",
+      effects: [{ kind: damage, base: 14 }] }
+  - { id: intimidate,   name: "Intimidate",   type: physical, description: "Lower target's Attack for 2 turns.",
+      effects: [{ kind: debuff, stat: attack, duration: 2 }] }
+  - { id: dragon_scales, name: "Dragon Scales", type: physical, description: "+Defense for 2 turns.",
+      effects: [{ kind: buff, stat: defense, duration: 2 }] }
+
+  # Goblin Warrior
+  - { id: rusty_blade,  name: "Rusty Blade",  type: physical, description: "Moderate physical damage.",
+      effects: [{ kind: damage, base: 12 }] }
+  - { id: dirty_kick,   name: "Dirty Kick",   type: physical, description: "Light damage; lower target's Defense for 2 turns.",
+      effects: [{ kind: damage, base: 6 }, { kind: debuff, stat: defense, duration: 2 }] }
+  - { id: frenzy,       name: "Frenzy",       type: physical, description: "+Attack for 2 turns.",
+      effects: [{ kind: buff, stat: attack, duration: 2 }] }
+  - { id: headbutt,     name: "Headbutt",     type: physical, description: "Heavy physical damage.",
+      effects: [{ kind: damage, base: 18 }] }
+
+  # Goblin Mage
+  - { id: firebolt,     name: "Firebolt",     type: magic,    description: "Moderate magic damage.",
+      effects: [{ kind: damage, base: 13 }] }
+  - { id: arcane_surge, name: "Arcane Surge", type: magic,    description: "+Magic for 2 turns.",
+      effects: [{ kind: buff, stat: magic, duration: 2 }] }
+  - { id: mana_drain,   name: "Mana Drain",   type: magic,    description: "Light magic damage; lower target's Magic for 2 turns.",
+      effects: [{ kind: damage, base: 6 }, { kind: debuff, stat: magic, duration: 2 }] }
+  - { id: hex_shield,   name: "Hex Shield",   type: magic,    description: "+Defense for 2 turns.",
+      effects: [{ kind: buff, stat: defense, duration: 2 }] }
+
+monsters:
+  - { id: goblin_warrior, name: "Goblin Warrior", stats: { health: 30, attack: 7,  defense: 4, magic: 2  }, moveIds: [rusty_blade, dirty_kick, frenzy, headbutt] }
+  - { id: giant_spider,   name: "Giant Spider",   stats: { health: 38, attack: 9,  defense: 6, magic: 2  }, moveIds: [bite, web_throw, pounce, skitter] }
+  - { id: goblin_mage,    name: "Goblin Mage",    stats: { health: 36, attack: 4,  defense: 5, magic: 11 }, moveIds: [firebolt, arcane_surge, mana_drain, hex_shield] }
+  - { id: witch,          name: "Witch",          stats: { health: 44, attack: 4,  defense: 5, magic: 14 }, moveIds: [shadow_bolt, drain_life, curse, dark_pact] }
+  - { id: dragon,         name: "Dragon",         stats: { health: 60, attack: 12, defense: 9, magic: 13 }, moveIds: [flame_breath, claw_swipe, intimidate, dragon_scales] }
+
+# Encounter ordering — easiest first, dragon last. Index 0..4.
+encounters: [goblin_warrior, giant_spider, goblin_mage, witch, dragon]
