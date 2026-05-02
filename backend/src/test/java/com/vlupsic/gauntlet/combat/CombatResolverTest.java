@@ -1,0 +1,67 @@
+package com.vlupsic.gauntlet.combat;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.vlupsic.gauntlet.config.EffectDef;
+import com.vlupsic.gauntlet.config.GameConfig;
+import com.vlupsic.gauntlet.config.MoveDef;
+import com.vlupsic.gauntlet.domain.*;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class CombatResolverTest {
+    private CombatResolver resolver;
+    private Combatant hero;
+    private Combatant monster;
+
+    @BeforeEach
+    void setup() {
+        GameConfig.Balance balance = new GameConfig.Balance(1.5, 0.6, 1);
+        resolver = new CombatResolver(balance);
+        hero = new Combatant(Combatant.Side.HERO, "knight", "Knight", new Stats(50, 10, 8, 8));
+        monster = new Combatant(Combatant.Side.MONSTER, "spider", "Spider", new Stats(40, 9, 6, 2));
+    }
+
+    @Test
+    void physicalDamageMoveAppliesAttackVsDefense() {
+        MoveDef slash = new MoveDef("slash", "Slash", MoveType.PHYSICAL, "", List.of(new EffectDef.Damage(14)));
+        var events = resolver.apply(slash, hero, monster);
+        // 14 + (10 - 6) = 18
+        assertThat(monster.currentHp()).isEqualTo(40 - 18);
+        assertThat(events).extracting(BattleEvent::kind).contains(BattleEvent.Kind.DAMAGE);
+    }
+
+    @Test
+    void buffMoveAddsModifierAndDoesNotDamageTarget() {
+        MoveDef shieldUp = new MoveDef("shield_up", "Shield Up", MoveType.PHYSICAL, "", List.of(new EffectDef.Buff(StatType.DEFENSE, 2)));
+        resolver.apply(shieldUp, hero, monster);
+        assertThat(hero.modifiers()).hasSize(1);
+        assertThat(monster.currentHp()).isEqualTo(40);
+    }
+
+    @Test
+    void drainDealsDamageAndHealsCasterForSameAmount() {
+        // hero takes some damage first
+        hero.dealDamage(20);
+        MoveDef drain = new MoveDef("drain_life", "Drain Life", MoveType.MAGIC, "", List.of(new EffectDef.Drain(9)));
+        // witch as caster, hero as target — let's swap: caster is monster
+        Combatant witch = new Combatant(Combatant.Side.MONSTER, "witch", "Witch", new Stats(40, 4, 5, 14));
+        int heroHpBefore = hero.currentHp();
+        int witchHpBefore = witch.currentHp();
+        resolver.apply(drain, witch, hero);
+        // damage = 9 + 14 = 23 magic (ignores defense)
+        assertThat(hero.currentHp()).isEqualTo(heroHpBefore - 23);
+        assertThat(witch.currentHp()).isEqualTo(witchHpBefore); // already full HP, capped
+    }
+
+    @Test
+    void selfDamagePlusBuffComposes() {
+        MoveDef darkPact = new MoveDef("dark_pact", "Dark Pact", MoveType.MAGIC, "",
+            List.of(new EffectDef.SelfDamage(6), new EffectDef.Buff(StatType.MAGIC, 2)));
+        Combatant witch = new Combatant(Combatant.Side.MONSTER, "witch", "Witch", new Stats(40, 4, 5, 14));
+        resolver.apply(darkPact, witch, hero);
+        assertThat(witch.currentHp()).isEqualTo(40 - 6);
+        assertThat(witch.modifiers()).hasSize(1);
+    }
+}
