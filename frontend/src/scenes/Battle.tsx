@@ -3,11 +3,11 @@ import { api } from '../api/client';
 import { useGameStore } from '../store/gameStore';
 import { CombatantCard } from '../components/CombatantCard';
 import { MoveButton } from '../components/MoveButton';
+import { BattleLog } from '../components/BattleLog';
 
 export function Battle() {
   const { config, run, battle, setBattle, applyBattleResult, setError } = useGameStore();
   const [busy, setBusy] = useState(false);
-  const [flash, setFlash] = useState<string | null>(null);
   const startedRef = useRef(false);
 
   useEffect(() => {
@@ -39,7 +39,6 @@ export function Battle() {
   const onMoveClick = async (moveId: string) => {
     if (busy || battle.phase !== 'HERO_TURN') return;
     setBusy(true);
-    setFlash(null);
     try {
       const playerRes = await api.playerMove(battle.battleId, moveId);
       setBattle(playerRes.state);
@@ -53,7 +52,6 @@ export function Battle() {
       await sleep(450);
       const monsterRes = await api.nextMonsterMove(battle.battleId);
       setBattle(monsterRes.state);
-      setFlash(monsterRes.moveId ? `Monster used ${monsterRes.moveId}` : null);
 
       if (monsterRes.state.phase === 'FINISHED') {
         await finalize(monsterRes.state.battleId);
@@ -97,13 +95,16 @@ export function Battle() {
         <CombatantCard data={battle.monster} side="monster" isActive={!isHeroTurn && battle.phase !== 'FINISHED'} />
       </div>
 
-      {flash && <div className="text-center text-amber-200">{flash}</div>}
-
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {heroMoves.map(m => (
           <MoveButton key={m.id} move={m} disabled={busy || !isHeroTurn} onClick={() => onMoveClick(m.id)} />
         ))}
       </div>
+
+      <BattleLog
+        events={battle.log}
+        moveNameById={(id) => config.moves.find(m => m.id === id)?.name ?? id}
+      />
     </div>
   );
 }
