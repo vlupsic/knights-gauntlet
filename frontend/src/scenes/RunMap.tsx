@@ -6,9 +6,7 @@ export function RunMap() {
 
   const enterBattle = (idx: number) => {
     if (idx > run.encounterIndex) return;
-    useGameStore.setState({ scene: 'battle', battle: null });
-    // The Battle scene component will trigger startBattle on mount via the encounter idx in store.
-    useGameStore.setState({ run: { ...run, encounterIndex: idx } });
+    useGameStore.setState({ scene: 'battle', battle: null, currentEncounter: idx });
   };
 
   return (

@@ -12,10 +12,11 @@ export function Battle() {
 
   useEffect(() => {
     if (!config || !run || startedRef.current) return;
+    const encIdx = useGameStore.getState().currentEncounter ?? run.encounterIndex;
     startedRef.current = true;
     (async () => {
       try {
-        const res = await api.startBattle(run.encounterIndex, {
+        const res = await api.startBattle(encIdx, {
           id: config.hero.id,
           level: run.level,
           stats: run.stats,

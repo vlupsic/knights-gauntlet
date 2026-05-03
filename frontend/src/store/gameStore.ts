@@ -29,6 +29,7 @@ interface GameStore {
   battle: BattleState | null;
   postBattle: PostBattleInfo | null;
   showMoveManagement: boolean;
+  currentEncounter: number | null;
   loading: boolean;
   error: string | null;
 
@@ -39,6 +40,7 @@ interface GameStore {
   setPostBattle: (p: PostBattleInfo | null) => void;
   setEquipped: (ids: string[]) => void;
   toggleMoveManagement: (open: boolean) => void;
+  setCurrentEncounter: (idx: number | null) => void;
   setLoading: (b: boolean) => void;
   setError: (e: string | null) => void;
   applyBattleResult: (info: PostBattleInfo) => void;
@@ -56,6 +58,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   battle: null,
   postBattle: null,
   showMoveManagement: false,
+  currentEncounter: null,
   loading: false,
   error: null,
 
@@ -72,6 +75,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       equippedMoveIds: [...c.hero.defaultMoveIds],
       completed: false,
     },
+    currentEncounter: 0,
     scene: 'map',
     error: null,
   }),
@@ -83,6 +87,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ run: { ...run, equippedMoveIds: ids } });
   },
   toggleMoveManagement: (open) => set({ showMoveManagement: open }),
+  setCurrentEncounter: (idx) => set({ currentEncounter: idx }),
   setLoading: (b) => set({ loading: b }),
   setError: (e) => set({ error: e }),
   applyBattleResult: (info) => {
@@ -117,7 +122,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
       newLevel = level;
     }
     const learned = info.learnedMoveId ? [...run.learnedMoveIds, info.learnedMoveId] : run.learnedMoveIds;
-    const nextEncounter = Math.min(run.encounterIndex + 1, config.encounters.length);
+    // advance only if the just-fought encounter was the frontier
+    const frontier = run.encounterIndex;
+    const isFrontierWin = info.encounterIndex === frontier;
+    const nextEncounter = isFrontierWin ? Math.min(frontier + 1, config.encounters.length) : frontier;
     set({
       run: {
         ...run,
@@ -132,7 +140,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       scene: 'postBattle',
     });
   },
-  resetRun: () => set({ run: null, battle: null, postBattle: null, scene: 'menu' }),
+  resetRun: () => set({ run: null, battle: null, postBattle: null, currentEncounter: null, scene: 'menu' }),
 
   moveById: (id) => get().config?.moves.find(m => m.id === id),
   monsterById: (id) => get().config?.encounters.find(m => m.id === id),
