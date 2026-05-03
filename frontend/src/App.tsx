@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useGameStore } from './store/gameStore';
+import { MainMenu } from './scenes/MainMenu';
+import { RunMap } from './scenes/RunMap';
 
 export default function App() {
-  const [status, setStatus] = useState<string>('loading');
-  useEffect(() => {
-    fetch('/api/health').then(r => r.json()).then(d => setStatus(d.status)).catch(() => setStatus('down'));
-  }, []);
+  const scene = useGameStore(s => s.scene);
   return (
-    <div className="h-full flex items-center justify-center">
-      <div className="text-3xl font-bold">Knight's Gauntlet — backend: {status}</div>
+    <div className="h-full">
+      {scene === 'menu' && <MainMenu />}
+      {scene === 'map' && <RunMap />}
+      {/* battle, postBattle, moveManagement wired in later phases */}
     </div>
   );
 }
