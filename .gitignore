@@ -25,3 +25,9 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Claude Code local settings
+.claude/
+
+# Source spec PDFs (not part of the deliverable)
+*.pdf
