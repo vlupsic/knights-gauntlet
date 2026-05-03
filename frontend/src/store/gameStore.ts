@@ -20,6 +20,7 @@ export interface PostBattleInfo {
   learnedMoveId: string | null;
   leveledUp: boolean;
   newLevel?: number;
+  statGains?: Stats;
 }
 
 interface GameStore {
@@ -104,6 +105,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     let stats = { ...run.stats };
     let leveledUp = false;
     let newLevel: number | undefined;
+    const statGains: Stats = { health: 0, attack: 0, defense: 0, magic: 0 };
     while (true) {
       const curEntry = config.levelCurve.find(e => e.level === level);
       if (!curEntry || xp < curEntry.xpToNext) break;
@@ -117,6 +119,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
           defense: stats.defense + nextEntry.statIncrease.defense,
           magic: stats.magic + nextEntry.statIncrease.magic,
         };
+        statGains.health += nextEntry.statIncrease.health;
+        statGains.attack += nextEntry.statIncrease.attack;
+        statGains.defense += nextEntry.statIncrease.defense;
+        statGains.magic += nextEntry.statIncrease.magic;
       }
       leveledUp = true;
       newLevel = level;
@@ -136,7 +142,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         encounterIndex: nextEncounter,
         completed: nextEncounter >= config.encounters.length,
       },
-      postBattle: { ...info, leveledUp, newLevel },
+      postBattle: { ...info, leveledUp, newLevel, statGains: leveledUp ? statGains : undefined },
       scene: 'postBattle',
     });
   },

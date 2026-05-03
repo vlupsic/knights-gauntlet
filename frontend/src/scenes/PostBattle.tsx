@@ -21,7 +21,17 @@ export function PostBattle() {
             <h2 className="text-3xl font-extrabold text-emerald-400">Victory!</h2>
             <div className="text-slate-200">+{postBattle.xpAwarded} XP</div>
             {postBattle.leveledUp && (
-              <div className="text-amber-300 font-bold">Level up! Now level {postBattle.newLevel}</div>
+              <div className="bg-slate-900 border border-amber-500 rounded p-3">
+                <div className="text-amber-300 font-bold">Level up! Now level {postBattle.newLevel}</div>
+                {postBattle.statGains && (
+                  <div className="text-xs text-slate-300 mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1">
+                    {postBattle.statGains.health > 0 && <span><span className="text-emerald-300">+{postBattle.statGains.health}</span> HP</span>}
+                    {postBattle.statGains.attack > 0 && <span><span className="text-emerald-300">+{postBattle.statGains.attack}</span> ATK</span>}
+                    {postBattle.statGains.defense > 0 && <span><span className="text-emerald-300">+{postBattle.statGains.defense}</span> DEF</span>}
+                    {postBattle.statGains.magic > 0 && <span><span className="text-emerald-300">+{postBattle.statGains.magic}</span> MAG</span>}
+                  </div>
+                )}
+              </div>
             )}
             {learnedMove && (
               <div className="bg-slate-900 border border-amber-500 rounded p-3">
