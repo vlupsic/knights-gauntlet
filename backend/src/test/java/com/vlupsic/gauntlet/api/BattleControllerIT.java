@@ -98,6 +98,44 @@ class BattleControllerIT {
     }
 
     @Test
+    void multiTurnLoop_advancesPhasesCorrectly() throws Exception {
+        // Regression: a stale cache from turn 1 used to be returned for turn 2's GET /next-move,
+        // freezing the battle. Verify the phase machine cycles cleanly across two full turns.
+        String battleId = startStandardBattle();
+
+        // Turn 1: hero plays → monster acts.
+        mvc.perform(post("/api/battles/" + battleId + "/player-move")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"moveId\":\"slash\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.state.phase", anyOf(is("MONSTER_TURN"), is("FINISHED"))));
+        MvcResult t1Monster = mvc.perform(get("/api/battles/" + battleId + "/next-move"))
+            .andExpect(status().isOk()).andReturn();
+        int t1TurnAfterMonster = json.readTree(t1Monster.getResponse().getContentAsString()).get("state").get("turn").asInt();
+        String t1Phase = json.readTree(t1Monster.getResponse().getContentAsString()).get("state").get("phase").asText();
+        // After the monster's turn-1 action (assuming hero survived), phase is HERO_TURN and turn has advanced to 2.
+        org.assertj.core.api.Assertions.assertThat(t1Phase).isIn("HERO_TURN", "FINISHED");
+        if (t1Phase.equals("FINISHED")) return; // hero died turn 1; nothing more to test
+        org.assertj.core.api.Assertions.assertThat(t1TurnAfterMonster).isEqualTo(2);
+
+        // Turn 2: hero plays again, then GET /next-move must resolve a NEW monster action,
+        // not return the cached turn-1 response.
+        mvc.perform(post("/api/battles/" + battleId + "/player-move")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"moveId\":\"slash\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.state.phase", anyOf(is("MONSTER_TURN"), is("FINISHED"))));
+        MvcResult t2Monster = mvc.perform(get("/api/battles/" + battleId + "/next-move"))
+            .andExpect(status().isOk()).andReturn();
+        String t2Phase = json.readTree(t2Monster.getResponse().getContentAsString()).get("state").get("phase").asText();
+        int t2Turn = json.readTree(t2Monster.getResponse().getContentAsString()).get("state").get("turn").asInt();
+        // Either the hero is now on turn 3 (survived) or the battle finished. Stuck-at-turn-1 bug would manifest as turn unchanged.
+        if (t2Phase.equals("HERO_TURN")) {
+            org.assertj.core.api.Assertions.assertThat(t2Turn).isEqualTo(3);
+        } else {
+            org.assertj.core.api.Assertions.assertThat(t2Phase).isEqualTo("FINISHED");
+        }
+    }
+
+    @Test
     void invalidatedRequest_returns400_validationFailed() throws Exception {
         // empty equippedMoveIds violates @Size(min=1) — reaches the @Valid cascade
         String startBody = """

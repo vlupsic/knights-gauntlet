@@ -84,19 +84,22 @@ public class BattleService {
         BattleSession session = require(battleId);
         BattleState state = session.state();
 
-        // Idempotency: check the cache BEFORE any phase guards or early returns.
-        // The cache is keyed against the turn during which the monster acted.
-        // - Repeat call during MONSTER_TURN:                     state.turn() == cached turn
-        // - Repeat call after survival (phase == HERO_TURN):     state.turn() == cached turn + 1
-        // - Repeat call after monster kill (phase == FINISHED):  state.turn() == cached turn
-        // BattleSession only stores one move at a time, so checking both keys is sufficient.
-        if (session.hasCachedMonsterMoveForTurn(state.turn())
-                || session.hasCachedMonsterMoveForTurn(state.turn() - 1)) {
+        // Idempotency: the cache is keyed against the turn during which the monster acted.
+        // The expected key depends on the current phase, because incrementTurn() runs only
+        // on the survival path:
+        //   - MONSTER_TURN, repeat call mid-turn:                expected == state.turn()
+        //   - HERO_TURN, repeat call after monster survived:     expected == state.turn() - 1
+        //   - FINISHED, repeat call after monster killed hero:   expected == state.turn() (turn was not incremented on kill)
+        int expected = switch (state.phase()) {
+            case MONSTER_TURN, FINISHED -> state.turn();
+            case HERO_TURN -> state.turn() - 1;
+        };
+        if (session.hasCachedMonsterMoveForTurn(expected)) {
             return new NextMoveResolution(session.cachedMonsterMove().id(), session.cachedMonsterEvents(), state);
         }
 
-        // Battle finished before any monster action this turn (only happens if /next-move
-        // is called after the hero killed the monster on a prior hero turn).
+        // Battle finished without a cached monster action for this turn (only when the hero
+        // killed the monster on a hero turn — the monster never acted, so there's nothing to return).
         if (state.phase() == BattleState.Phase.FINISHED) {
             return new NextMoveResolution(null, List.of(), state);
         }
