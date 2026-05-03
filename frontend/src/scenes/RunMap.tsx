@@ -50,19 +50,28 @@ export function RunMap() {
                 onClick={() => enterBattle(idx)}
                 disabled={isLocked}
                 className={[
-                  'rounded-lg p-4 text-left border transition',
+                  'rounded-lg p-3 text-left border transition flex flex-col items-center gap-2',
                   isCurrent ? 'border-amber-400 bg-slate-800 hover:bg-slate-700' :
                   isCompleted ? 'border-emerald-700 bg-slate-800 hover:bg-slate-700' :
                   'border-slate-700 bg-slate-900 opacity-50 cursor-not-allowed',
                 ].join(' ')}
               >
-                <div className="text-xs uppercase tracking-wider text-slate-400">Encounter {idx + 1}</div>
-                <div className="text-lg font-bold">{monster.name}</div>
-                <div className="text-xs text-slate-400 mt-1">
+                <div className="text-xs uppercase tracking-wider text-slate-400 self-start">Encounter {idx + 1}</div>
+                <div className="h-24 w-24 rounded bg-slate-900/80 flex items-center justify-center overflow-hidden">
+                  <img
+                    src={`/monsters/${monster.id}.png`}
+                    alt={monster.name}
+                    className={['h-full w-auto', isLocked ? 'grayscale' : ''].join(' ')}
+                    style={{ imageRendering: 'pixelated' }}
+                    onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                  />
+                </div>
+                <div className="text-base font-bold">{monster.name}</div>
+                <div className="text-[11px] text-slate-400 self-start">
                   HP {monster.stats.health} · ATK {monster.stats.attack} · DEF {monster.stats.defense} · MAG {monster.stats.magic}
                 </div>
-                {isCompleted && <div className="text-emerald-400 text-xs mt-2">✓ Cleared (replay for XP)</div>}
-                {isCurrent && <div className="text-amber-300 text-xs mt-2">Next up</div>}
+                {isCompleted && <div className="text-emerald-400 text-xs">✓ Cleared (replay for XP)</div>}
+                {isCurrent && <div className="text-amber-300 text-xs">Next up</div>}
               </button>
             );
           })}

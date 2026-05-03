@@ -1,7 +1,7 @@
 hero:
   id: knight
   name: Knight
-  baseStats: { health: 50, attack: 10, defense: 8, magic: 8 }
+  baseStats: { health: 48, attack: 10, defense: 8, magic: 7 }
   defaultMoveIds: [slash, shield_up, battle_cry, second_wind]
   equippedSlots: 4
 
@@ -28,7 +28,7 @@ moves:
   - { id: battle_cry,   name: "Battle Cry",   type: physical, description: "Rally yourself. +Attack for 2 turns.",
       effects: [{ kind: buff, stat: attack, duration: 2 }] }
   - { id: second_wind,  name: "Second Wind",  type: magic,    description: "Recover health. Heal scaling off Magic.",
-      effects: [{ kind: heal, base: 12 }] }
+      effects: [{ kind: heal, base: 10 }] }
 
   # Witch
   - { id: shadow_bolt,  name: "Shadow Bolt",  type: magic,    description: "Heavy magic damage scaling off Magic.",
@@ -52,7 +52,7 @@ moves:
 
   # Dragon
   - { id: flame_breath, name: "Flame Breath", type: magic,    description: "Heavy magic damage.",
-      effects: [{ kind: damage, base: 22 }] }
+      effects: [{ kind: damage, base: 24 }] }
   - { id: claw_swipe,   name: "Claw Swipe",   type: physical, description: "Moderate physical damage.",
       effects: [{ kind: damage, base: 14 }] }
   - { id: intimidate,   name: "Intimidate",   type: physical, description: "Lower target's Attack for 2 turns.",
@@ -81,11 +81,11 @@ moves:
       effects: [{ kind: buff, stat: defense, duration: 2 }] }
 
 monsters:
-  - { id: goblin_warrior, name: "Goblin Warrior", stats: { health: 30, attack: 7,  defense: 4, magic: 2  }, moveIds: [rusty_blade, dirty_kick, frenzy, headbutt] }
-  - { id: giant_spider,   name: "Giant Spider",   stats: { health: 38, attack: 9,  defense: 6, magic: 2  }, moveIds: [bite, web_throw, pounce, skitter] }
-  - { id: goblin_mage,    name: "Goblin Mage",    stats: { health: 36, attack: 4,  defense: 5, magic: 11 }, moveIds: [firebolt, arcane_surge, mana_drain, hex_shield] }
-  - { id: witch,          name: "Witch",          stats: { health: 44, attack: 4,  defense: 5, magic: 14 }, moveIds: [shadow_bolt, drain_life, curse, dark_pact] }
-  - { id: dragon,         name: "Dragon",         stats: { health: 60, attack: 12, defense: 9, magic: 13 }, moveIds: [flame_breath, claw_swipe, intimidate, dragon_scales] }
+  - { id: goblin_warrior, name: "Goblin Warrior", stats: { health: 35, attack: 8,  defense: 4, magic: 2  }, moveIds: [rusty_blade, dirty_kick, frenzy, headbutt] }
+  - { id: giant_spider,   name: "Giant Spider",   stats: { health: 44, attack: 9,  defense: 7, magic: 2  }, moveIds: [bite, web_throw, pounce, skitter] }
+  - { id: goblin_mage,    name: "Goblin Mage",    stats: { health: 42, attack: 4,  defense: 5, magic: 12 }, moveIds: [firebolt, arcane_surge, mana_drain, hex_shield] }
+  - { id: witch,          name: "Witch",          stats: { health: 52, attack: 4,  defense: 5, magic: 15 }, moveIds: [shadow_bolt, drain_life, curse, dark_pact] }
+  - { id: dragon,         name: "Dragon",         stats: { health: 72, attack: 13, defense: 9, magic: 14 }, moveIds: [flame_breath, claw_swipe, intimidate, dragon_scales] }
 
 # Encounter ordering — easiest first, dragon last. Index 0..4.
 encounters: [goblin_warrior, giant_spider, goblin_mage, witch, dragon]

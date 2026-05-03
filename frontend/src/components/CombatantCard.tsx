@@ -9,6 +9,7 @@ interface Props {
 }
 
 export function CombatantCard({ data, side, isActive }: Props) {
+  const portraitSrc = `/monsters/${data.id}.png`;
   return (
     <div className={[
       'rounded-xl border-2 bg-slate-800 p-4 flex flex-col gap-3 w-72',
@@ -18,8 +19,17 @@ export function CombatantCard({ data, side, isActive }: Props) {
         <div className="font-bold text-lg">{data.name}</div>
         <div className="text-xs text-slate-400 uppercase">{side}</div>
       </div>
-      <div className={`h-32 rounded bg-gradient-to-br ${side === 'hero' ? 'from-blue-700 to-slate-700' : 'from-rose-800 to-slate-700'} flex items-center justify-center text-4xl`}>
-        {side === 'hero' ? '🛡' : '👹'}
+      <div className={[
+        'h-40 rounded flex items-center justify-center overflow-hidden',
+        side === 'hero' ? 'bg-gradient-to-br from-blue-900/60 to-slate-900' : 'bg-gradient-to-br from-rose-900/60 to-slate-900',
+      ].join(' ')}>
+        <img
+          src={portraitSrc}
+          alt={data.name}
+          className="h-full w-auto"
+          style={{ imageRendering: 'pixelated' }}
+          onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+        />
       </div>
       <HpBar current={data.currentHp} max={data.maxHp} />
       {data.modifiers.length > 0 && (
