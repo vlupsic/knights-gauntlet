@@ -1,7 +1,7 @@
 package com.vlupsic.gauntlet.battle;
 
 import com.vlupsic.gauntlet.ai.MonsterAi;
-import com.vlupsic.gauntlet.ai.RandomAi;
+import com.vlupsic.gauntlet.ai.SituationalAi;
 import com.vlupsic.gauntlet.api.ApiTypes;
 import com.vlupsic.gauntlet.combat.CombatResolver;
 import com.vlupsic.gauntlet.combat.ModifierEngine;
@@ -33,7 +33,7 @@ public class BattleService {
         GameConfig cfg = configLoader.get();
         this.resolver = new CombatResolver(cfg.balance());
         this.rng = new Random();
-        this.ai = new RandomAi(rng);     // Phase 6 swaps in SituationalAi
+        this.ai = new SituationalAi(rng);
     }
 
     public BattleState startBattle(int encounterIndex, ApiTypes.HeroStateDto heroState) {
