@@ -5,7 +5,6 @@ import com.vlupsic.gauntlet.domain.BattleEvent;
 import com.vlupsic.gauntlet.domain.BattleState;
 import jakarta.validation.Valid;
 import java.util.List;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController

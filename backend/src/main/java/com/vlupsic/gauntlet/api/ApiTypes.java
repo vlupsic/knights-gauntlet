@@ -5,6 +5,7 @@ import com.vlupsic.gauntlet.config.MonsterDef;
 import com.vlupsic.gauntlet.config.LevelCurveEntry;
 import com.vlupsic.gauntlet.domain.BattleEvent;
 import com.vlupsic.gauntlet.domain.Stats;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -42,7 +43,7 @@ public final class ApiTypes {
 
     public record StartBattleRequest(
         @Min(0) int encounterIndex,
-        @NotNull HeroStateDto hero
+        @NotNull @Valid HeroStateDto hero
     ) {}
 
     public record CombatantDto(String id, String name, int currentHp, int maxHp, List<ActiveModifierDto> modifiers) {}

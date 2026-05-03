@@ -83,17 +83,22 @@ public class BattleService {
     public NextMoveResolution nextMonsterMove(String battleId) {
         BattleSession session = require(battleId);
         BattleState state = session.state();
+
+        // Idempotency: check the cache BEFORE any phase guards or early returns.
+        // The cache is keyed against the turn during which the monster acted.
+        // - Repeat call during MONSTER_TURN:                     state.turn() == cached turn
+        // - Repeat call after survival (phase == HERO_TURN):     state.turn() == cached turn + 1
+        // - Repeat call after monster kill (phase == FINISHED):  state.turn() == cached turn
+        // BattleSession only stores one move at a time, so checking both keys is sufficient.
+        if (session.hasCachedMonsterMoveForTurn(state.turn())
+                || session.hasCachedMonsterMoveForTurn(state.turn() - 1)) {
+            return new NextMoveResolution(session.cachedMonsterMove().id(), session.cachedMonsterEvents(), state);
+        }
+
+        // Battle finished before any monster action this turn (only happens if /next-move
+        // is called after the hero killed the monster on a prior hero turn).
         if (state.phase() == BattleState.Phase.FINISHED) {
             return new NextMoveResolution(null, List.of(), state);
-        }
-        // Idempotency: if we already resolved the monster move for this turn (or the
-        // previous turn when the phase has already advanced to HERO_TURN), return cached.
-        // During MONSTER_TURN, cachedTurn == state.turn(). After incrementTurn() the
-        // cachedTurn == state.turn() - 1 and phase == HERO_TURN.
-        if (session.hasCachedMonsterMoveForTurn(state.turn()) ||
-                (state.phase() == BattleState.Phase.HERO_TURN &&
-                 session.hasCachedMonsterMoveForTurn(state.turn() - 1))) {
-            return new NextMoveResolution(session.cachedMonsterMove().id(), session.cachedMonsterEvents(), state);
         }
         if (state.phase() != BattleState.Phase.MONSTER_TURN) {
             throw new InvalidMoveException("Not monster's turn");
@@ -102,6 +107,8 @@ public class BattleService {
         GameConfig cfg = configLoader.get();
         MonsterDef monsterDef = cfg.monstersById().get(state.monster().id());
         List<MoveDef> available = monsterDef.moveIds().stream().map(cfg.movesById()::get).toList();
+
+        int monsterTurn = state.turn(); // capture before state mutations
 
         MoveDef chosen = ai.chooseMove(state, available);
         List<BattleEvent> events = resolver.apply(chosen, state.monster(), state.hero());
@@ -119,7 +126,7 @@ public class BattleService {
             state.incrementTurn();
         }
 
-        session.cacheMonsterMove(state.turn() - 1, chosen, events); // cache against the turn during which it acted
+        session.cacheMonsterMove(monsterTurn, chosen, events);
         return new NextMoveResolution(chosen.id(), events, state);
     }
 
