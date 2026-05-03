@@ -20,7 +20,7 @@ class ModifierEngineTest {
     }
 
     @Test
-    void effectiveStatAppliesDebuffMultiplier_withFloorAtOne() {
+    void effectiveStatAppliesDebuffMultiplier_withFloorAtZero() {
         Combatant c = new Combatant(Combatant.Side.MONSTER, "g", "Goblin", new Stats(20, 2, 2, 2));
         c.modifiers().add(new Modifier(StatType.ATTACK, 0.0, 2));
         assertThat(ModifierEngine.effective(c, StatType.ATTACK)).isEqualTo(0); // floor is 0 for stats other than HP

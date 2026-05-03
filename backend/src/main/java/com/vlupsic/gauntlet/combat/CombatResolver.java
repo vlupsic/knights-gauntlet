@@ -47,7 +47,7 @@ public class CombatResolver {
                 events.add(BattleEvent.debuff(target.side(), d.stat(), d.duration()));
             }
             case EffectDef.Drain d -> {
-                int dmg = DamageCalculator.magic(d.base(), ModifierEngine.effective(caster, StatType.MAGIC));
+                int dmg = DamageCalculator.magic(d.base(), ModifierEngine.effective(caster, StatType.MAGIC), balance.minDamage());
                 int actual = target.dealDamage(dmg);
                 events.add(BattleEvent.damage(caster.side(), actual));
                 int healed = caster.heal(actual);
@@ -65,10 +65,12 @@ public class CombatResolver {
             case PHYSICAL -> DamageCalculator.physical(
                 base,
                 ModifierEngine.effective(caster, StatType.ATTACK),
-                ModifierEngine.effective(target, StatType.DEFENSE));
+                ModifierEngine.effective(target, StatType.DEFENSE),
+                balance.minDamage());
             case MAGIC -> DamageCalculator.magic(
                 base,
-                ModifierEngine.effective(caster, StatType.MAGIC));
+                ModifierEngine.effective(caster, StatType.MAGIC),
+                balance.minDamage());
         };
     }
 }

@@ -37,6 +37,21 @@ public class GameConfigLoader {
 
     private void validate() {
         if (config.encounters().size() != 5) throw new IllegalStateException("encounters must have 5 entries");
+        if (config.xpRewards() == null || config.xpRewards().size() != 5) {
+            throw new IllegalStateException("xpRewards must have 5 entries (one per encounter)");
+        }
+        if (config.levelCurve() == null || config.levelCurve().isEmpty()) {
+            throw new IllegalStateException("levelCurve must not be empty");
+        }
+        if (config.levelCurve().stream().noneMatch(e -> e.level() == 1)) {
+            throw new IllegalStateException("levelCurve must include level 1");
+        }
+        if (config.hero().equippedSlots() <= 0) {
+            throw new IllegalStateException("hero.equippedSlots must be positive");
+        }
+        if (config.hero().defaultMoveIds().size() > config.hero().equippedSlots()) {
+            throw new IllegalStateException("hero.defaultMoveIds size exceeds equippedSlots");
+        }
         var monstersById = config.monstersById();
         var movesById = config.movesById();
         for (String mid : config.encounters()) {

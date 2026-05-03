@@ -42,17 +42,25 @@ class CombatResolverTest {
 
     @Test
     void drainDealsDamageAndHealsCasterForSameAmount() {
-        // hero takes some damage first
+        // hero takes some damage first so we can read drain damage
         hero.dealDamage(20);
-        MoveDef drain = new MoveDef("drain_life", "Drain Life", MoveType.MAGIC, "", List.of(new EffectDef.Drain(9)));
-        // witch as caster, hero as target — let's swap: caster is monster
-        Combatant witch = new Combatant(Combatant.Side.MONSTER, "witch", "Witch", new Stats(40, 4, 5, 14));
         int heroHpBefore = hero.currentHp();
+
+        // witch starts wounded so the drain heal is observable
+        Combatant witch = new Combatant(Combatant.Side.MONSTER, "witch", "Witch", new Stats(40, 4, 5, 14));
+        witch.dealDamage(25); // witch at 15/40
         int witchHpBefore = witch.currentHp();
+
+        MoveDef drain = new MoveDef("drain_life", "Drain Life", MoveType.MAGIC, "", List.of(new EffectDef.Drain(9)));
         resolver.apply(drain, witch, hero);
+
         // damage = 9 + 14 = 23 magic (ignores defense)
-        assertThat(hero.currentHp()).isEqualTo(heroHpBefore - 23);
-        assertThat(witch.currentHp()).isEqualTo(witchHpBefore); // already full HP, capped
+        int expectedDamage = 23;
+        int actualDealt = Math.min(heroHpBefore, expectedDamage);
+        assertThat(hero.currentHp()).isEqualTo(heroHpBefore - actualDealt);
+        // witch heals for the actual damage dealt; cap at maxHp 40
+        int expectedHeal = Math.min(40 - witchHpBefore, actualDealt);
+        assertThat(witch.currentHp()).isEqualTo(witchHpBefore + expectedHeal);
     }
 
     @Test
