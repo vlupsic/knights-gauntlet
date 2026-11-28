@@ -1,4 +1,4 @@
-# Knight's Gauntlet — Knight's Gauntlet
+# Knight's Gauntlet
 
 A turn-based RPG built as a full-stack game-dev challenge. The Knight fights through a 5-monster gauntlet; combat is server-authoritative, the moveset is config-driven, and the whole thing ships as one fat JAR.
 
