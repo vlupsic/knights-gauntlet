@@ -126,3 +126,11 @@ frontend/                Vite + React 18 + TypeScript + Tailwind + Zustand
 
 build.sh                 One-shot production build (frontend → JAR)
 ```
+
+## Art
+
+The character portraits in `frontend/public/monsters/` are original pixel art drawn in code. `tools/generate_portraits.py` defines each sprite as a 24×24 grid and renders it at 9× scale:
+
+```bash
+python tools/generate_portraits.py   # requires Pillow; writes to frontend/public/monsters/
+```
